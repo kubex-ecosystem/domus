@@ -265,6 +265,7 @@ main() {
   execute_step 25 "Cozinha Pass" "core/etapa_25_cozinha_pass.sql" || exit 1
   execute_step 26 "Sift" "core/etapa_26_sift.sql" || exit 1
   execute_step 27 "Sift Seed Demo" "core/etapa_27_sift_seed_demo.sql" || exit 1
+  execute_step 28 "Limalar Piloto Tenants" "core/etapa_28_limalar_piloto_tenants.sql" || exit 1
 
   # Validar instalação
   if validate_installation; then
