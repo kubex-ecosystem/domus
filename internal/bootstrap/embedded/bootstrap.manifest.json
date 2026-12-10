@@ -372,6 +372,20 @@
       ],
       "critical": false,
       "rollback_safe": true
+    },
+    {
+      "step": 28,
+      "name": "Limalar — tenants do piloto",
+      "file": "core/etapa_28_limalar_piloto_tenants.sql",
+      "description": "Cria a org Limalar e três tenants do piloto (um por corretor), com ids fixos e plan piloto. Sem usuários, e-mails ou memberships: os vínculos são feitos fora do repositório. Idempotente e removível por DELETE de org_id",
+      "estimated_duration_seconds": 1,
+      "dependencies": ["etapa_1_extensions_tenancy.sql"],
+      "creates": [
+        "seed: org Limalar",
+        "seed: 3 tenants do piloto (limalar-piloto-01/02/03)"
+      ],
+      "critical": false,
+      "rollback_safe": true
     }
   ],
   "total_estimated_duration_seconds": 21,
