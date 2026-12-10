@@ -29,6 +29,7 @@ import (
 	pipelinecardstore "github.com/kubex-ecosystem/domus/internal/datastore/pipeline_card_store"
 	propsharestore "github.com/kubex-ecosystem/domus/internal/datastore/property_share_store"
 	propertystore "github.com/kubex-ecosystem/domus/internal/datastore/property_store"
+	remessastore "github.com/kubex-ecosystem/domus/internal/datastore/remessa_store"
 	rolestore "github.com/kubex-ecosystem/domus/internal/datastore/role_store"
 	sessionstore "github.com/kubex-ecosystem/domus/internal/datastore/session_store"
 	siftleadeventstore "github.com/kubex-ecosystem/domus/internal/datastore/sift_lead_event_store"
@@ -117,6 +118,9 @@ type (
 	CKProdutoStore      = ckprodutostore.CKProdutoStore
 	CKMessageStore      = ckmessagestore.CKMessageStore
 	CKMovimentacaoStore = ckmovimentacaostore.CKMovimentacaoStore
+
+	// Retorno de armazenagem (remessas SAP — ICONIC)
+	RemessaStore = remessastore.RemessaStore
 
 	// Sift stores (CRM de captação — Growth Production)
 	SiftStageStore     = siftstagestore.SiftStageStore

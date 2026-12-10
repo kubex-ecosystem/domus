@@ -29,6 +29,7 @@ import (
 	pipelinecardstore "github.com/kubex-ecosystem/domus/internal/datastore/pipeline_card_store"
 	propshare "github.com/kubex-ecosystem/domus/internal/datastore/property_share_store"
 	prop "github.com/kubex-ecosystem/domus/internal/datastore/property_store"
+	remessastore "github.com/kubex-ecosystem/domus/internal/datastore/remessa_store"
 	rolestore "github.com/kubex-ecosystem/domus/internal/datastore/role_store"
 	s "github.com/kubex-ecosystem/domus/internal/datastore/schemas_store"
 	session "github.com/kubex-ecosystem/domus/internal/datastore/session_store"
@@ -1021,3 +1022,30 @@ func NewCKMovimentacaoStoreFromExecutor(exec execution.Executor) (ckmovimentacao
 
 // suppress unused import warnings for reflect (used in init.go via same package)
 var _ = reflect.TypeOf
+
+// RemessaStore devolve o store de remessas SAP (retorno de armazenagem).
+func (f *StoreFactory) RemessaStore(ctx context.Context) (remessastore.RemessaStore, error) {
+	store, err := f.Create(ctx, "remessa")
+	if err != nil {
+		return nil, err
+	}
+	s, ok := store.(remessastore.RemessaStore)
+	if !ok {
+		return nil, fmt.Errorf("store is not a RemessaStore")
+	}
+	return s, nil
+}
+
+func NewRemessaStoreFromExecutor(exec execution.Executor) (remessastore.RemessaStore, error) {
+	if exec == nil {
+		return nil, fmt.Errorf("executor is nil")
+	}
+	if exec.Kind() != execution.BackendPostgres {
+		return nil, fmt.Errorf("remessa store requires Postgres, got %s", exec.Kind())
+	}
+	pgExec := exec.PG()
+	if pgExec == nil {
+		return nil, fmt.Errorf("PGExecutor is nil")
+	}
+	return remessastore.NewPGRemessaStore(pgExec), nil
+}
