@@ -24,6 +24,7 @@ import (
 	pipelinecardstore "github.com/kubex-ecosystem/domus/internal/datastore/pipeline_card_store"
 	propsharestore "github.com/kubex-ecosystem/domus/internal/datastore/property_share_store"
 	propertystore "github.com/kubex-ecosystem/domus/internal/datastore/property_store"
+	remessastore "github.com/kubex-ecosystem/domus/internal/datastore/remessa_store"
 	rolestore "github.com/kubex-ecosystem/domus/internal/datastore/role_store"
 	sessionstore "github.com/kubex-ecosystem/domus/internal/datastore/session_store"
 	siftleadeventstore "github.com/kubex-ecosystem/domus/internal/datastore/sift_lead_event_store"
@@ -179,6 +180,12 @@ type (
 	CreateCKOrderItemInput   = ckorderstore.CreateCKOrderItemInput
 	UpdateCKOrderStatusInput = ckorderstore.UpdateCKOrderStatusInput
 	CKOrderFilters           = ckorderstore.CKOrderFilters
+
+	Remessa                 = remessastore.Remessa
+	RemessaItem             = remessastore.RemessaItem
+	RemessaProblema         = remessastore.RemessaProblema
+	MudarStatusRemessaInput = remessastore.MudarStatusRemessaInput
+	RemessaFilters          = remessastore.RemessaFilters
 
 	CKInsumo            = ckinsumostore.CKInsumo
 	CreateCKInsumoInput = ckinsumostore.CreateCKInsumoInput
@@ -805,4 +812,19 @@ func CreateAdapter[T any](
 	ormRepoFactory func(execution.Executor, error) ORMRepository[T],
 ) (*DSRepository[T], error) {
 	return adapter.CreateAdapter(factory, ctx, storeName, ormRepoFactory)
+}
+
+// ErrRemessaTravada: upsert recusado porque a remessa já foi enviada/faturada/cancelada.
+var ErrRemessaTravada = remessastore.ErrRemessaTravada
+
+// ErrRemessaTransicaoInvalida: MudarStatus recusado pela regra de transição.
+var ErrRemessaTransicaoInvalida = remessastore.ErrTransicaoInvalida
+
+// RemessaTransicaoValida expõe a regra de transição de status de remessa.
+func RemessaTransicaoValida(de, para string) bool { return remessastore.TransicaoValida(de, para) }
+
+// NewRemessaStore cria um RemessaStore a partir de uma conexão.
+func NewRemessaStore(ctx context.Context, conn *BackendConnection) (RemessaStore, error) {
+	factory := store.NewStoreFactory(conn.Driver)
+	return factory.RemessaStore(ctx)
 }

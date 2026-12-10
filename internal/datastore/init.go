@@ -23,6 +23,7 @@ import (
 	pipelinecardstore "github.com/kubex-ecosystem/domus/internal/datastore/pipeline_card_store"
 	propertysharesstore "github.com/kubex-ecosystem/domus/internal/datastore/property_share_store"
 	propertystore "github.com/kubex-ecosystem/domus/internal/datastore/property_store"
+	remessastore "github.com/kubex-ecosystem/domus/internal/datastore/remessa_store"
 	rolestore "github.com/kubex-ecosystem/domus/internal/datastore/role_store"
 	sessionstore "github.com/kubex-ecosystem/domus/internal/datastore/session_store"
 	siftleadeventstore "github.com/kubex-ecosystem/domus/internal/datastore/sift_lead_event_store"
@@ -822,6 +823,25 @@ func registerPostgresStores() {
 	}
 	if err := RegisterStore(driverName, "ck_order", ckOrderMetadata, ckOrderFactory); err != nil {
 		gl.Errorf("Failed to register ck_order store: %v", err)
+	}
+
+	remessaMetadata := &t.StoreMetadata{
+		Name:         "remessa",
+		Type:         reflect.TypeFor[remessastore.Remessa](),
+		DriverName:   driverName,
+		Description:  "Remessas SAP para NF de retorno de armazenagem (ICONIC / operador logístico)",
+		Version:      "1.0.0",
+		Capabilities: []string{"upsert", "status_lifecycle", "pagination", "filtering"},
+	}
+	remessaFactory := func(ctx context.Context, drv t.Driver) (t.StoreType, error) {
+		exec, err := drv.Executor(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return NewRemessaStoreFromExecutor(exec)
+	}
+	if err := RegisterStore(driverName, "remessa", remessaMetadata, remessaFactory); err != nil {
+		gl.Errorf("Failed to register remessa store: %v", err)
 	}
 
 	siftStageMetadata := &t.StoreMetadata{
